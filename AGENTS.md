@@ -10,6 +10,7 @@ Small lab for OpenHAB-focused MCP servers. **No shared build system** — each s
 - `mcp-servers/openhab-java` — parallel Spring Boot implementation, same behavior.
 - `mcp-servers/chrome-devtools` — no server code, only `install-user.sh` / `uninstall-user.sh` for the third-party `chrome-devtools-mcp`.
 - `commands/send-last` — opencode command `/send-last <email-address>` (Python script run via `uv`, plus the command Markdown). Installed per user by its `install-user.sh` as symlinks; SMTP credentials stay in `${XDG_CONFIG_HOME:-~/.config}/send-last/smtp.conf` (0600), never in the repo.
+- `harness/` — user-wide setup of opencode with the `@openchamber/opencode-claude` plugin and GitHub Copilot (guide in `harness/README.md`). Config files are copied, not symlinked; `base-skills.txt` lists the external base skills (`docs/setup-base-skills.md`). When changing what the scripts install or remove, update that README. `uninstall-user.sh` deletes user data: only ever test it with a throwaway `HOME` (`env -i`, so no `XDG_*` variables leak in). `harness/opencode/AGENTS.md` is the template for the user's global instructions, not instructions for this repo.
 - `skills/` — reusable Claude Skill format (`SKILL.md` + frontmatter), tool-agnostic content adaptable to other agents' own instruction formats.
 
 Both MCP servers expose the same four tools (`get_item_state`/`getItemState`, `get_all_items`/`getAllItems`, `turn_switch`/`turnSwitch`, `toggle_switch`/`toggleSwitch`) against the OpenHAB REST API. **Keep behavior parity between them** when changing one.

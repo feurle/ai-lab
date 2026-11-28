@@ -1,0 +1,6 @@
+# Base skills installed user-wide (~/.agents/skills/) by install-user.sh.
+# One skill per line: <source> <skill-name>
+# <source> is anything `npx skills add` accepts, e.g. a GitHub owner/repo.
+# See ../docs/setup-base-skills.md.
+mattpocock/skills grill-me
+mattpocock/skills grilling
