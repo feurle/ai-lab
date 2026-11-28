@@ -5,6 +5,9 @@
 # Usage: uninstall-user.sh          interactive selection and confirmation
 #        uninstall-user.sh --yes    remove the default selection without asking
 #
+# When opencode sessions and logins are selected, it offers to save the GitHub
+# Copilot login first; install-user.sh restores it.
+#
 # Close opencode and Claude Code before running this.
 set -euo pipefail
 
@@ -16,6 +19,9 @@ cache_home="${XDG_CACHE_HOME:-$HOME/.cache}"
 state_home="${XDG_STATE_HOME:-$HOME/.local/state}"
 skills_list="$src_dir/base-skills.txt"
 skills_home="$HOME/.agents/skills"
+# Read by install-user.sh; keep both scripts in sync. Never removed here.
+cred_dir="$config_home/opencode-harness"
+cred_file="$cred_dir/copilot.json"
 
 export PATH="$PATH:$HOME/.local/bin:$HOME/.opencode/bin"
 
@@ -110,11 +116,68 @@ if ! $any; then
   exit 0
 fi
 
+# --yes never selects item 6 (not a default), so there is nothing to ask then.
+save_login=false
+if ! $assume_yes && is_selected 6 && [ -d "$data_home/opencode" ]; then
+  echo
+  while true; do
+    read -r -p "Save the GitHub Copilot login to $cred_file first? [Y/n] " answer || {
+      echo
+      echo "Aborted, nothing removed."
+      exit 1
+    }
+    case "$answer" in
+      "" | y | Y | yes)
+        save_login=true
+        break
+        ;;
+      n | N | no) break ;;
+    esac
+  done
+fi
+
 if ! $assume_yes; then
   echo
   read -r -p "This cannot be undone. Type 'yes' to proceed: " confirm || confirm=""
   if [ "$confirm" != yes ]; then
     echo "Aborted, nothing removed."
+    exit 1
+  fi
+fi
+
+login_saved=false
+# Writes through a temporary file, so a failed export never damages an earlier one.
+save_copilot_login() {
+  local tmp
+  command -v opencode >/dev/null 2>&1 || {
+    echo "  'opencode' not found" >&2
+    return 1
+  }
+  mkdir -p "$cred_dir" && chmod 700 "$cred_dir" || return 1
+  tmp="$(mktemp "$cred_dir/.copilot.XXXXXX")" || return 1 # mode 600
+  if ! (cd "$HOME" && opencode auth export github-copilot --standalone </dev/null >"$tmp"); then
+    rm -f "$tmp"
+    return 1
+  fi
+  if [ "$(tr -d '[:space:]' <"$tmp")" = "[]" ]; then
+    rm -f "$tmp"
+    echo "  no GitHub Copilot login stored, nothing to save"
+    return 0
+  fi
+  if ! grep -q '"github-copilot"' "$tmp" || ! mv -f "$tmp" "$cred_file"; then
+    rm -f "$tmp"
+    return 1
+  fi
+  login_saved=true
+  echo "  saved to $cred_file"
+}
+
+# Has to happen before anything is removed.
+if $save_login; then
+  echo
+  echo "== Saving the GitHub Copilot login"
+  if ! save_copilot_login; then
+    echo "ERROR: could not save the login. Nothing was removed." >&2
     exit 1
   fi
 fi
@@ -247,6 +310,10 @@ for pair in 1:claude 4:opencode; do
 done
 
 echo
+if $login_saved; then
+  echo "$cred_file contains your Copilot token in plain text."
+  echo "install-user.sh restores it and then deletes the file."
+fi
 if is_selected 6; then
   echo "The GitHub Copilot OAuth grant is still valid. Revoke it under"
   echo "https://github.com/settings/applications if you want it gone."

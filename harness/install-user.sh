@@ -5,7 +5,9 @@
 #   1. installs the Claude Code CLI and opencode 2 if they are missing
 #   2. copies opencode/opencode.json, opencode/AGENTS.md and claude/settings.json
 #      into your home directory, OVERWRITING existing files without backup
-#   3. installs the base skills listed in base-skills.txt
+#   3. restores a GitHub Copilot login saved by uninstall-user.sh, if there is
+#      one, and then deletes that file
+#   4. installs the base skills listed in base-skills.txt
 #
 # It never signs you in anywhere. Safe to re-run; re-run it after changing
 # anything in this directory.
@@ -16,6 +18,9 @@ opencode_dir="${XDG_CONFIG_HOME:-$HOME/.config}/opencode"
 claude_dir="$HOME/.claude"
 skills_list="$src_dir/base-skills.txt"
 skills_home="$HOME/.agents/skills"
+# Written by uninstall-user.sh; keep both scripts in sync.
+cred_dir="${XDG_CONFIG_HOME:-$HOME/.config}/opencode-harness"
+cred_file="$cred_dir/copilot.json"
 
 # Where the official installers put the binaries; a fresh shell may not have
 # these on PATH yet.
@@ -84,7 +89,22 @@ if [ -e "$opencode_dir/opencode.jsonc" ]; then
   echo "           installers read it too -- check or remove it."
 fi
 
-# --- 3. base skills -----------------------------------------------------------
+# --- 3. saved login -----------------------------------------------------------
+restore_failed=false
+if [ -f "$cred_file" ]; then
+  echo
+  echo "== Saved GitHub Copilot login"
+  if (cd "$HOME" && opencode auth import "$cred_file" --standalone </dev/null); then
+    rm -f "$cred_file"
+    rmdir "$cred_dir" 2>/dev/null || true
+    echo "  restored, deleted $cred_file"
+  else
+    echo "  ERROR: import failed, kept $cred_file" >&2
+    restore_failed=true
+  fi
+fi
+
+# --- 4. base skills -----------------------------------------------------------
 echo
 echo "== Base skills"
 entries="$(awk '{ sub(/#.*/, "") } NF == 2 { print $1, $2 }' "$skills_list")"
@@ -111,9 +131,15 @@ Done. Remaining manual steps:
   1. Sign in (once):
        claude auth login --claudeai          # Claude Pro or Max plan
        opencode auth login github-copilot    # GitHub Copilot subscription
+     Skip a login that still exists or was restored above ('opencode auth list').
   2. opencode.json was overwritten, so MCP entries in it are gone. (Re-)run the
      MCP installers you use: mcp-servers/*/install-user.sh
   3. Restart opencode ('opencode service restart') if it is already running.
 If 'claude' or 'opencode' is not found, open a new terminal and check that
 ~/.local/bin and ~/.opencode/bin are on your PATH.
 EOT
+if $restore_failed; then
+  echo
+  echo "ERROR: the saved GitHub Copilot login was not restored (see above)." >&2
+  exit 1
+fi

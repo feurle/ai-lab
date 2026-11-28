@@ -40,7 +40,8 @@ It runs as your user (no `sudo`) and:
 1. checks Node.js, before changing anything
 2. installs the [Claude Code CLI](https://code.claude.com/docs) and [opencode 2](https://opencode.ai/v2/docs) with their official installers, only if they are missing. An existing opencode 1 is not upgraded; the script stops and tells you how to.
 3. copies the configuration files listed above into your home directory
-4. installs the [base skills](../docs/setup-base-skills.md) into `~/.agents/skills/`
+4. restores a [saved Copilot login](#keeping-the-copilot-login), if there is one
+5. installs the [base skills](../docs/setup-base-skills.md) into `~/.agents/skills/`
 
 The plugin itself is not installed by the script. It is listed in `opencode.json`, and opencode downloads it from npm when it starts.
 
@@ -48,7 +49,7 @@ If a CLI was just installed and your shell can't find it, open a new terminal an
 
 ## Sign in
 
-Both logins are interactive and only needed once.
+Both logins are interactive and only needed once. Skip the Copilot login if the script restored a saved one.
 
 ```bash
 claude auth login --claudeai          # Claude Pro or Max plan
@@ -161,5 +162,28 @@ Type numbers to toggle items, press Enter, then confirm with `yes`. `--yes` remo
 
 - To resume old Claude chats in opencode later, keep both **3 and 6**.
 - Items 10 to 13 call the component's own uninstall script. Items 2 and 5 remove parts of those installations anyway (MCP registrations, skill links, commands).
-- Never deleted: `~/.config/openhab-mcp/` and `~/.config/send-last/` (they may contain secrets), `~/.copilot/` (items 11 and 12 only remove their own registration there) and anything in `~/.agents/` apart from the selected skills.
+- Never deleted: `~/.config/opencode-harness/` (a saved Copilot login), `~/.config/openhab-mcp/` and `~/.config/send-last/` (they may contain secrets), `~/.copilot/` (items 11 and 12 only remove their own registration there) and anything in `~/.agents/` apart from the selected skills.
 - The GitHub Copilot authorization stays valid on GitHub's side. Revoke it under [Settings → Applications](https://github.com/settings/applications).
+
+### Keeping the Copilot login
+
+opencode stores logins in the same database as the sessions (`~/.local/share/opencode/opencode.db`). Item 6 removes both. If you select it, the script asks:
+
+```text
+Save the GitHub Copilot login to ~/.config/opencode-harness/copilot.json first? [Y/n]
+```
+
+- **Yes** (default): the login is exported before anything is removed. If the export fails, the script stops without removing anything.
+- The next `install-user.sh` run imports the file and **deletes it** after a successful import. If the import fails, the file is kept. An imported login does not replace an active one.
+- The file contains the token **in plain text** (mode 600). Never commit or share it. Delete it if you don't plan to reinstall.
+- It is a snapshot. If the authorization was revoked on GitHub in the meantime, sign in again.
+
+The same by hand:
+
+```bash
+mkdir -p -m 700 ~/.config/opencode-harness
+(umask 077; opencode auth export github-copilot > ~/.config/opencode-harness/copilot.json)
+opencode auth import ~/.config/opencode-harness/copilot.json    # later
+```
+
+To do the opposite, remove only the login and keep the sessions: `opencode auth logout github-copilot`.
