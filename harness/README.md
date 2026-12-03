@@ -97,7 +97,7 @@ The MCP installers write their entries into `~/.config/opencode/opencode.json`. 
 | File in `harness/` | Target | Effect |
 | --- | --- | --- |
 | `opencode/opencode.json` | `~/.config/opencode/opencode.json` | see below |
-| `opencode/AGENTS.md` | `~/.config/opencode/AGENTS.md` | your global agent instructions (currently empty) |
+| `opencode/AGENTS.md` | `~/.config/opencode/AGENTS.md` | your global agent instructions (plan-mode style, rules for `docs/specs/`) |
 | `claude/settings.json` | `~/.claude/settings.json` | see below |
 | `base-skills.txt` | `~/.agents/skills/` | skills available in every project |
 

@@ -1,0 +1,58 @@
+---
+name: write-spec
+description: Write a rudimentary spec to docs/specs/<slug>.md from the plan and conversation so far. Use only when the user explicitly asks for it, typically right after a plan was agreed. No interview, just synthesis.
+disable-model-invocation: true
+---
+
+Turn the current conversation and plan into a short spec file in the project. Do NOT interview the user: synthesize what is already known. Anything still open goes into `Unresolved questions`.
+
+The rules for working with specs afterwards (status changes, keeping paths current) live in the user's global `AGENTS.md`, section "Specs". Do not repeat them in the spec.
+
+## Process
+
+1. **Pick the file.** `docs/specs/<kebab-slug>.md` in the current project, slug from the topic (no date, no number). Create `docs/specs/` if missing. If the file already exists, update it instead of creating a new one: keep what is still valid, and when a decision changed, strike the old text (`~~old~~`) and add the reason.
+2. **Check the facts in the repo.** Read the files and paths you are about to mention and confirm they exist. Fill `Current state` only with what you verified, dated today. Never run commands against real systems (SSH, deploys, service restarts); anything unverified goes into `Unresolved questions`.
+3. **Link related specs.** Look through `docs/specs/` for related specs and link them under `Why` with relative links, e.g. `[other.md](other.md)`.
+4. **Write the spec** in English, whatever language the conversation used, using the template below.
+5. **Stop.** No branch, no commit. Tell the user the path and list the unresolved questions.
+
+## Template
+
+```markdown
+# Spec: <Title>
+
+Status: **draft**
+
+## Why
+- Problem and motivation, short bullets. Link related specs.
+
+## Current state (<YYYY-MM-DD>)
+<Only if useful. Table of part → verified state.>
+
+## Changes
+| ID | Where | Change |
+|---|---|---|
+| X1 | `path/or/system` | What changes. |
+
+## Test plan
+1. X1: how to verify it, observable behaviour only.
+
+## Doc updates when implementing
+- `path/to/doc.md`: what to update.
+
+## Unresolved questions
+- Q1 Open question, with a recommendation if there is one.
+
+## Steps
+1. Concrete, ordered step.
+```
+
+## Rules for the content
+
+- **Required sections:** `Why`, `Changes`, `Test plan`, `Steps`. Optional, only when they add something: `Current state`, `Concepts`, `Doc updates when implementing`, `Unresolved questions`. Add further sections only if the topic needs them.
+- **Status** starts as `draft`. Valid values: `draft`, `in progress`, `implemented (<date>)`, `dropped (<date>)`.
+- **Change IDs:** a short prefix from the topic plus a number (`G1`, `S2`, `Z3`). `Test plan` and `Steps` refer to these IDs.
+- **Paths** are welcome (`scripts/temp.sh`), they make the spec concrete. Only mention paths you verified.
+- **Test plan** needs at least 2–3 lines. A spec without verification criteria is just a plan.
+- **Steps** are a plain numbered list without checkboxes and are the last section. Progress is tracked by the spec's status and by git history.
+- Keep it short. Decisions and facts, no prose padding, no user stories.
