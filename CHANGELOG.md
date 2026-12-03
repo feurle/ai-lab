@@ -14,6 +14,8 @@ Format angelehnt an [Keep a Changelog](https://keepachangelog.com/de/1.1.0/).
 
 ### Changed
 
+- `skills/ddd-architect`: `disable-model-invocation: true` gesetzt, der Skill wird nur noch manuell aufgerufen.
+
 ### Deprecated
 
 ### Removed

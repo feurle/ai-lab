@@ -14,6 +14,7 @@ description: >
   a business domain, decompose a monolith, design microservices boundaries, or define
   a domain dictionary. Even if the user doesn't say "DDD" explicitly, use this skill
   whenever they describe a business domain modeling problem.
+disable-model-invocation: true
 ---
 
 # DDD Architect Skill
