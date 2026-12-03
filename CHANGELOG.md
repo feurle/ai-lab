@@ -10,6 +10,8 @@ Format angelehnt an [Keep a Changelog](https://keepachangelog.com/de/1.1.0/).
 - `harness/`: Installationsanleitung samt `install-user.sh` / `uninstall-user.sh` für opencode mit Claude-Abo (Plugin `@openchamber/opencode-claude`) und GitHub Copilot. Die Installation überschreibt die Konfigurationsdateien ohne Backup und installiert die Base Skills aus `harness/base-skills.txt` (Doku: `docs/setup-base-skills.md`). Beim Uninstall ist wählbar, was gelöscht wird; Sessions und Logins bleiben standardmäßig erhalten. Werden sie gelöscht, kann der GitHub-Copilot-Login vorher in `~/.config/opencode-harness/copilot.json` gesichert werden; die nächste Installation spielt ihn ein und löscht die Datei.
 - `commands/send-last`: opencode-Command `/send-last <adresse>`, der die letzte Antwort der Session (nur Text, Markdown als Plaintext plus gerendertes HTML) per SMTP verschickt. `install-user.sh` / `uninstall-user.sh` verlinken ihn benutzerweit nach `~/.local/bin` und `~/.config/opencode/commands/`; die SMTP-Zugangsdaten liegen in `~/.config/send-last/smtp.conf` (Modus `600`, respektiert `XDG_CONFIG_HOME`).
 
+- `skills/write-spec`: Skill, der nach einem Plan manuell aufgerufen wird und eine knappe Spec nach `docs/specs/<slug>.md` schreibt (Why, Changes, Test plan, Steps; Status `draft`). Die Regeln für Status-Wechsel und aktuelle Pfade stehen im neuen Abschnitt „Specs“ in `harness/opencode/AGENTS.md`.
+
 ### Changed
 
 ### Deprecated
