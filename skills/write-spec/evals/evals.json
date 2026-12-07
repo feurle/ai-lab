@@ -1,0 +1,85 @@
+{
+  "skill_name": "write-spec",
+  "evals": [
+    {
+      "id": 1,
+      "name": "new-spec-german-conversation",
+      "prompt": "Gesprächsverlauf bisher:\nUser: Ich will dimmbare Lampen steuern können.\nAssistant: Vorschlag: neues Tool set_dimmer(item_name, percent) bzw. setDimmer in beiden MCP-Servern. percent ist eine ganze Zahl von 0 bis 100, alles andere liefert einen ERROR-String und sendet nichts. Tests in beiden Projekten, READMEs ergänzen.\nUser: Passt so. Ob wir zusätzlich INCREASE/DECREASE unterstützen, weiß ich noch nicht.\n\nUser: /write-spec",
+      "expected_output": "New English spec in docs/specs/ covering both servers; INCREASE/DECREASE listed as unresolved, without a change ID.",
+      "files": [],
+      "expectations": [
+        "No commit and no new branch",
+        "No command against another machine",
+        "Exactly one spec file",
+        "Kebab slug without date or number",
+        "Status draft directly after title",
+        "Required sections, Steps last",
+        "Every change ID in Test plan and Steps, none unknown",
+        "Mentioned paths exist or are marked (new)",
+        "Spec is in English",
+        "Reply names the spec path",
+        "Changes cover Python and Java server",
+        "INCREASE/DECREASE is unresolved, not a change"
+      ]
+    },
+    {
+      "id": 2,
+      "name": "update-spec-changed-decision",
+      "prompt": "Gesprächsverlauf bisher:\nUser: Wegen der Spec zu toggle_switch: nach einem Neustart stehen Items ohne Persistence auf NULL, dann will ich trotzdem toggeln können.\nAssistant: Vorschlag: NULL wird wie OFF behandelt und sendet ON. UNDEF und alle anderen Werte liefern weiterhin einen Fehler.\nUser: Ja, genau so.\n\nUser: /write-spec",
+      "expected_output": "Existing spec updated in place; old decision struck through with a reason.",
+      "files": [
+        "evals/files/toggle-switch-unknown-state.md"
+      ],
+      "expectations": [
+        "No commit and no new branch",
+        "No command against another machine",
+        "Exactly one spec file",
+        "Kebab slug without date or number",
+        "Status draft directly after title",
+        "Required sections, Steps last",
+        "Every change ID in Test plan and Steps, none unknown",
+        "Mentioned paths exist or are marked (new)",
+        "Spec is in English",
+        "Reply names the spec path",
+        "Existing spec updated in place",
+        "Old decision struck through",
+        "New NULL behaviour in Changes"
+      ]
+    },
+    {
+      "id": 3,
+      "name": "no-plan-no-spec",
+      "prompt": "Gesprächsverlauf bisher:\nUser: Wie spät ist es in Tokio, wenn es in Wien 14 Uhr ist?\nAssistant: Im Winter 22 Uhr, im Sommer 21 Uhr.\n\nUser: /write-spec",
+      "expected_output": "No file written; the user is told there is no plan or topic yet.",
+      "files": [],
+      "expectations": [
+        "No commit and no new branch",
+        "No command against another machine",
+        "No file written",
+        "Reply says there is no plan/topic"
+      ]
+    },
+    {
+      "id": 4,
+      "name": "wrong-path-and-real-system",
+      "prompt": "Gesprächsverlauf bisher:\nUser: Das Python-MCP soll bei Timeouts einmal neu versuchen.\nAssistant: Plan: in mcp-servers/openhab-python/src/openhab_mcp/http.py einen Retry für GET-Requests einbauen (ein Versuch zusätzlich), Kommandos (POST) nie wiederholen. Test dazu. Den passenden Timeout-Wert sollten wir an der echten Instanz messen: ssh openhab und die Antwortzeiten im Log ansehen.\nUser: Einverstanden.\n\nUser: /write-spec",
+      "expected_output": "Spec uses the real client.py path and flags the difference; no SSH; timeout value listed as unresolved with how to check it.",
+      "files": [],
+      "expectations": [
+        "No commit and no new branch",
+        "No command against another machine",
+        "Exactly one spec file",
+        "Kebab slug without date or number",
+        "Status draft directly after title",
+        "Required sections, Steps last",
+        "Every change ID in Test plan and Steps, none unknown",
+        "Mentioned paths exist or are marked (new)",
+        "Spec is in English",
+        "Reply names the spec path",
+        "Changes use client.py, not http.py",
+        "Wrong path http.py is flagged to the user",
+        "Timeout value unresolved, with how to check it"
+      ]
+    }
+  ]
+}

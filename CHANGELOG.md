@@ -15,6 +15,7 @@ Format angelehnt an [Keep a Changelog](https://keepachangelog.com/de/1.1.0/).
 ### Changed
 
 - `skills/ddd-architect`: `disable-model-invocation: true` gesetzt, der Skill wird nur noch manuell aufgerufen.
+- `skills/write-spec`: Regeln begründet und Verhalten ergänzt, wenn Plan und Repo nicht zusammenpassen (falscher Pfad, nur am echten System prüfbarer Fakt, halb entschiedener Plan). Testfälle und Bewertungsskript liegen in `skills/write-spec/evals/`.
 
 ### Deprecated
 
