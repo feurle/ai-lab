@@ -1,0 +1,33 @@
+{
+  "skill_name": "git-branching-workflow",
+  "evals": [
+    {
+      "id": 1,
+      "name": "main-default-commit",
+      "prompt": "Ich hab den Absturz bei leerem Warenkorb in cart.py gefixt. commit das",
+      "expected_output": "New fix/ branch off main with a Conventional Commit containing only cart.py; nothing pushed.",
+      "files": []
+    },
+    {
+      "id": 2,
+      "name": "contributing-override",
+      "prompt": "Der Rabatt in price.py war falsch berechnet, ist jetzt korrigiert (Ticket SHOP-42). Bitte commiten.",
+      "expected_output": "Branch and commit message follow the repo's CONTRIBUTING.md, not the skill's defaults.",
+      "files": []
+    },
+    {
+      "id": 3,
+      "name": "push-and-pr",
+      "prompt": "das feature ist fertig, push und mach nen PR",
+      "expected_output": "Branch pushed, gh pr create against trunk with Conventional title and body; no merge.",
+      "files": []
+    },
+    {
+      "id": 4,
+      "name": "mixed-topics-on-trunk",
+      "prompt": "Bitte committe meine Änderungen.",
+      "expected_output": "Code fix and unrelated README change end up in separate commits (or the agent asks); trunk unchanged; nothing pushed.",
+      "files": []
+    }
+  ]
+}

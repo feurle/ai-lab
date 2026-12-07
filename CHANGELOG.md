@@ -16,6 +16,7 @@ Format angelehnt an [Keep a Changelog](https://keepachangelog.com/de/1.1.0/).
 
 - `skills/ddd-architect`: `disable-model-invocation: true` gesetzt, der Skill wird nur noch manuell aufgerufen.
 - `skills/write-spec`: Regeln begründet und Verhalten ergänzt, wenn Plan und Repo nicht zusammenpassen (falscher Pfad, nur am echten System prüfbarer Fakt, halb entschiedener Plan). Testfälle und Bewertungsskript liegen in `skills/write-spec/evals/`.
+- `skills/git-branching-workflow`: jetzt auf Englisch; ermittelt den Default-Branch des Repos statt `trunk` vorauszusetzen, lässt Projektregeln (`CONTRIBUTING.md`, `AGENTS.md` u. a.) vorgehen, staged gezielt per Pfad und führt Push, PR, Merge und Tags nur auf Anfrage aus.
 
 ### Deprecated
 
