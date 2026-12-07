@@ -12,11 +12,17 @@ The rules for working with specs afterwards (status changes, keeping paths curre
 
 ## Process
 
-1. **Pick the file.** `docs/specs/<kebab-slug>.md` in the current project, slug from the topic (no date, no number). Create `docs/specs/` if missing. If the file already exists, update it instead of creating a new one: keep what is still valid, and when a decision changed, strike the old text (`~~old~~`) and add the reason.
-2. **Check the facts in the repo.** Read the files and paths you are about to mention and confirm they exist. Fill `Current state` only with what you verified, dated today. Never run commands against real systems (SSH, deploys, service restarts); anything unverified goes into `Unresolved questions`.
+1. **Pick the file.** `docs/specs/<kebab-slug>.md` in the current project, slug from the topic. No date or number in the name, so a later run on the same topic finds the file and links to it stay valid. Create `docs/specs/` if missing. If a spec on this topic already exists, update it instead of creating a new one: keep what is still valid, and when a decision changed, strike the old text (`~~old~~`) and add the reason, so readers can see what was rejected and why.
+2. **Check the facts in the repo.** Whoever implements the spec will trust it, so read the files you are about to mention and fill `Current state` only with what you verified, dated today. Do not run commands against real systems (SSH, deploys, service restarts): writing a spec must not change or disturb anything.
 3. **Link related specs.** Look through `docs/specs/` for related specs and link them under `Why` with relative links, e.g. `[other.md](other.md)`.
-4. **Write the spec** in English, whatever language the conversation used, using the template below. Before saving, check consistency: every change ID appears in `Test plan` and in `Steps`, and no test or step refers to an unknown ID.
-5. **Stop.** No branch, no commit. Tell the user the path and list the unresolved questions.
+4. **Write the spec** in English, whatever language the conversation used, because it lives in the repo next to code and docs. Use the template below. Before saving, check consistency: every change ID appears in `Test plan` and in `Steps`, and no test or step refers to an unknown ID.
+5. **Stop.** No branch, no commit: the user reviews the draft first, and branching belongs to implementation. Tell the user the path and list the unresolved questions.
+
+## When the plan and reality do not line up
+
+- **A path from the conversation does not exist** (and is not meant to be created): do not copy it into the spec as fact. Search for what was meant, use the real path, and point out the difference under `Unresolved questions` and in your reply.
+- **A fact can only be checked on a real system** (device state, server config, deployed version): put it under `Unresolved questions` together with how to check it.
+- **Only part of the plan is decided:** decided parts become `Changes`. Open parts become `Unresolved questions`, without a change ID, so nobody implements a guess.
 
 ## Template
 
