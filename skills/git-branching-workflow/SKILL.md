@@ -1,58 +1,54 @@
 ---
 name: "git-branching-workflow"
-description: "Verbindlicher Branching- und Commit-Workflow (Trunk-based/GitHub Flow + Conventional Commits) für alle Projekte des Users. Anwenden bei jeder Arbeit mit Git: Branches erstellen, committen, PRs öffnen/mergen."
+description: "The user's Git workflow for all their projects: trunk-based / GitHub Flow with short-lived typed branches (feature/, fix/, hotfix/, chore/, docs/, refactor/), Conventional Commits, PRs against the default branch, squash-merge. Use it whenever you touch Git: creating or naming a branch, staging and committing, writing a commit message or PR title, pushing, opening or merging a pull request, tagging a release. Also use it when the user just says things like \"commit das\", \"mach einen PR\", \"push mal\", \"neuer Branch für …\", \"wrap this up\" or asks how to name a branch or phrase a commit, even if they never mention a workflow."
 ---
 
-# Git Branching & Commit Workflow
+# Git branching & commit workflow
 
-Dies ist der verbindliche Git-Workflow für alle Projekte des Users. Bei jeder Arbeit mit Git (Branch erstellen, committen, PR öffnen/mergen) gilt dieses Regelwerk, sofern ein Projekt nicht explizit etwas anderes vorgibt (z.B. eine CONTRIBUTING.md im Repo, die Vorrang hat).
+This is how the user wants Git used in all their projects. A project's own rules win over this file: check for `CONTRIBUTING.md`, `AGENTS.md` / `CLAUDE.md`, a commitlint config, `.gitmessage` or a PR template. If one of them defines branch names, commit format or base branch, follow it and say so. Whatever it doesn't cover still follows this skill.
 
-## Grundmodell: Trunk-based / GitHub Flow
+## First: look before you act
 
-- `trunk` ist immer deploybar. Es wird **nie direkt auf `trunk` committet**.
-- Für jede in sich abgeschlossene Änderung wird ein kurzlebiger Branch von `trunk` abgezweigt.
-- Kein separater `develop`-Branch. Kein Git Flow mit `release/*`-Branches.
-- Branches sollen möglichst kurzlebig sein (Tage, nicht Wochen) — lieber kleine PRs als ein riesiger Branch.
-- Ein Branch, der lange lebt, wird regelmäßig mit `trunk` aktuell gehalten (merge oder rebase von `trunk` rein), um Merge-Konflikte klein zu halten.
+1. **Find the default branch.** Run `git symbolic-ref --short refs/remotes/origin/HEAD` and strip `origin/`. If there is no remote or no `origin/HEAD`, take whichever of `trunk`, `main`, `master` exists. This file calls it `<default>`. For a repo you create yourself, use `trunk` (`git init -b trunk`). Don't assume `trunk` in an existing repo: branching from or opening PRs against the wrong branch breaks the flow.
+2. **Check where you stand.** Run `git status` and `git branch --show-current`, and look at `git log --oneline -10` to see the scopes and tone the project already uses.
 
-## Branch-Typen & Naming
+## Branches
 
-Format: `<type>/<kurzbeschreibung-in-kebab-case>`, optional mit Ticket-Nummer: `<type>/<TICKET-ID>-<kurzbeschreibung>`
+The point: `<default>` stays deployable at all times, and each change gets reviewed and merged as one topic.
 
-| Typ | Präfix | Verwendung |
+- **Don't commit on `<default>`.** If you are on it and the changes are already in the working tree, run `git switch -c <branch>`. That carries the uncommitted changes over, so there is no need to stash or reset.
+- **Branch from an up-to-date `<default>`** when you start new work from a clean tree: `git switch <default> && git pull --ff-only` (if there's a remote), then `git switch -c <branch>`.
+- **One branch = one topic.** If you're on a branch for a different topic, start a new branch from `<default>` for the new work. If it's unclear whether the work belongs to the current branch, ask.
+- **Keep branches short-lived** (days, not weeks). Bring in `<default>` regularly: rebase if only you work on the branch, merge if it's shared.
+
+Name: `<type>/<short-description-in-kebab-case>`, optionally `<type>/<TICKET-ID>-<description>`. Use English and keep it short (2–5 words).
+
+| Prefix | Use for | Commit type |
 |---|---|---|
-| Feature | `feature/` | Neue Funktionalität |
-| Fix | `fix/` | Bugfix (nicht dringend) |
-| Hotfix | `hotfix/` | Dringender Fix, der schnell nach `trunk` und in Produktion muss |
-| Chore | `chore/` | Wartung, Dependency-Updates, Tooling, Config |
-| Docs | `docs/` | Reine Doku-Änderungen |
-| Refactor | `refactor/` | Code-Umbau ohne Verhaltensänderung |
+| `feature/` | new functionality | `feat` |
+| `fix/` | bug fix, not urgent | `fix` |
+| `hotfix/` | urgent fix that must reach production fast | `fix` |
+| `chore/` | maintenance, dependencies, tooling, config | `chore` / `build` / `ci` |
+| `docs/` | documentation only | `docs` |
+| `refactor/` | restructuring without behaviour change | `refactor` |
 
-Beispiele: `feature/add-login`, `fix/null-check-user-service`, `chore/bump-node-20`
+Examples: `feature/add-login`, `fix/null-check-user-service`, `chore/bump-node-20`.
 
-Wann ein neuer Branch erstellt wird:
-- Immer, bevor Code-Änderungen für eine neue Aufgabe (Feature, Fix, Chore, ...) beginnen.
-- Ein Branch = eine thematisch abgeschlossene Änderung. Nicht mehrere unabhängige Themen in einem Branch mischen.
-
-## Commit Messages: Conventional Commits
-
-Format:
+## Commits: Conventional Commits
 
 ```
 <type>(<scope>): <description>
 
-[optional body]
+[optional body: why, not what]
 
 [optional footer(s)]
 ```
 
-- `type`: `feat`, `fix`, `docs`, `style`, `refactor`, `perf`, `test`, `chore`, `build`, `ci`, `revert`
-- `scope`: optional, z.B. Modul- oder Komponentenname (`feat(auth): ...`)
-- `description`: Imperativ, klein geschrieben, kein Punkt am Ende, möglichst ≤ 72 Zeichen ("add x" statt "added x" oder "adds x")
-- `body` (optional): erklärt das *Warum*, nicht nur das *Was*
-- Breaking Changes: entweder `!` nach dem Typ (`feat!: ...`) oder Footer `BREAKING CHANGE: <erklärung>`
+- **type**: `feat`, `fix`, `docs`, `style`, `refactor`, `perf`, `test`, `chore`, `build`, `ci`, `revert`. Usually it matches the branch prefix (table above).
+- **scope** (optional): the module, subproject or area touched, spelled the way `git log` already spells it. Leave it out if the change spans everything.
+- **description**: English, imperative, lower case, no trailing period, ≤ 72 characters. Write "add x", not "added x" or "adds x".
+- **Breaking change**: `feat!: …` or a footer `BREAKING CHANGE: <explanation>`.
 
-Beispiele:
 ```
 feat(auth): add password reset flow
 fix(api): handle null response from payment service
@@ -60,39 +56,43 @@ chore: update dependencies to latest minor versions
 docs(readme): clarify local setup steps
 ```
 
-Jeder Commit auf einem Feature-Branch sollte für sich sinnvoll sein; kleine "wip"-Commits sind während der Arbeit ok, werden aber vor dem Merge in einen sauberen, aussagekräftigen Verlauf gebracht (siehe Merge-Strategie).
+**Stage deliberately.** Add the files that belong to this topic by path, then check with `git diff --staged`. Avoid `git add -A` / `git add .`: working trees often hold scratch files, local config or secrets (`.env`, keys, tokens) that must never land in history. Tell the user what you left out.
 
-## Pull Requests
+**Mixed changes.** If the working tree holds unrelated changes, split them: separate commits, and separate branches if the topics are independent. If you can't tell which change belongs where, ask instead of guessing.
 
-- PRs gehen immer gegen `trunk`.
-- PR-Titel folgt demselben Conventional-Commits-Format wie ein Commit (wichtig für Squash-Merge, siehe unten).
-- PR-Beschreibung: kurzer Kontext (Was & Warum), ggf. Test-Hinweise. Kein Pflichtformat, aber nie leer lassen.
-- Nach Approval und grünem CI: mergen.
-- Branch nach dem Merge löschen.
+**History.** Small "wip" commits on a branch are fine; squash-merge cleans them up. Don't amend, rebase or force-push commits that are already pushed unless the user asks. Never force-push `<default>`. Don't skip hooks (`--no-verify`).
 
-## Merge-Strategie
+## What you may do without asking
 
-- Standard: **Squash-Merge** in `trunk`. Das hält die `trunk`-Historie linear und sauber — ein Commit pro PR.
-- Der Squash-Commit-Titel folgt dem Conventional-Commits-Format (siehe oben) und wird beim Mergen entsprechend gesetzt/angepasst, auch wenn die einzelnen Zwischen-Commits das nicht taten.
-- Rebase-Merge ist eine Ausnahme für Fälle, in denen die einzelne Commit-Historie bewusst erhalten bleiben soll (z.B. sehr große, bewusst in Schritte gegliederte PRs). Kein Merge-Commit mit Merge-Bubble als Standard.
+- **Go ahead**: create a branch and commit locally, as part of the work the user asked for.
+- **Only when the user asked for that step**: push, open a PR, merge, delete remote branches, push tags. These are visible to others and hard to undo.
+
+An explicit request ("push und mach einen PR") covers exactly those steps and not the next one: opening a PR doesn't mean merging it. If a step wasn't requested, stop and propose it, naming the branch, the PR title and the command you would run.
+
+## Pull requests
+
+```bash
+git push -u origin <branch>
+gh pr create --base <default> --title "<conventional title>" --body "<what & why, how it was tested>"
+```
+
+- **Title**: Conventional Commits format. It becomes the squash commit on `<default>` and later a changelog line, so make it read well on its own.
+- **Body**: never empty. Short context (what and why) plus testing notes. Only claim tests you actually ran.
+- **Stacked PRs**: if the branch builds on another unmerged branch, use that branch as `--base` and mention it in the body. Retarget to `<default>` once the parent is merged.
+
+**Merge** after approval and green CI:
+
+```bash
+gh pr merge <pr> --squash --delete-branch --subject "<conventional title>"
+git switch <default> && git pull --ff-only
+```
+
+**Squash-merge is the default.** It gives one commit per PR and a linear history, and the PR title becomes the commit subject even if the branch commits were messy. Use rebase-merge only when the individual commits were deliberately structured to be kept. Don't create merge commits.
 
 ## Hotfixes
 
-- Branch `hotfix/<kurzbeschreibung>` direkt von `trunk`.
-- Schnellstmöglich durch Review, dann Squash-Merge nach `trunk` wie ein normaler PR.
-- Danach ggf. Tag/Release wie gewohnt.
+Same flow as a fix: a `hotfix/<description>` branch from `<default>`, fast review, squash-merge, then tag a release if the project releases by tag.
 
-## Releases & Tags
+## Releases & tags
 
-- Da trunk-based: keine festen Release-Branches.
-- Bei Bedarf wird `trunk` zu einem Release-Zeitpunkt getaggt (SemVer, z.B. `v1.4.0`).
-- Der Tag wird direkt auf dem entsprechenden Merge-Commit auf `trunk` gesetzt.
-
-## Zusammenfassung für Claude
-
-Wenn in einem Projekt des Users mit Git gearbeitet wird:
-1. Nie direkt auf `trunk` committen — immer erst einen Branch mit passendem Präfix erstellen.
-2. Commit-Messages im Conventional-Commits-Format schreiben.
-3. PRs gegen `trunk`, Titel im Conventional-Commits-Format.
-4. Squash-Merge als Standard-Mergestrategie vorschlagen/verwenden, sofern der User nichts anderes sagt.
-5. Branch nach Merge löschen.
+No release branches. To release, tag the squash commit on `<default>` with SemVer: `git tag -a v1.4.0 -m "v1.4.0"`.
