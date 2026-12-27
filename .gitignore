@@ -18,3 +18,7 @@ node_modules/
 
 # Each subproject under mcp-servers/ (and elsewhere) keeps its own .gitignore
 # for language-specific build artifacts (target/, build/, .venv/, __pycache__/, etc.).
+
+# Locally installed external skills (npx skills)
+.agents/
+skills-lock.json
