@@ -22,3 +22,6 @@ node_modules/
 # Locally installed external skills (npx skills)
 .agents/
 skills-lock.json
+
+# Third-party infographic, kept locally only
+docs/how-to-work-with-ai-*.png
