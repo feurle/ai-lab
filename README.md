@@ -72,7 +72,7 @@ cd mcp-servers/openhab-java
 
 ## Configuration
 
-Both servers read `OPENHAB_API_TOKEN` (required) and `OPENHAB_BASE_URL` (default `http://localhost:8080`) from the environment or a git-ignored `.env` file (see `.env.example` in each project). Shell environment variables override `.env` values. The Python server also falls back to a per-user `~/.config/openhab-mcp/.env`, which `mcp-servers/openhab-python/install-user.sh` creates when registering the server user-wide (Python server only). The repo deliberately ships no project-scoped MCP client config (`.mcp.json`, `opencode.jsonc`). Register servers once per user with the `install-user.sh` script in `mcp-servers/openhab-python` or `mcp-servers/chrome-devtools`; they are then available in every project.
+Both servers read `OPENHAB_API_TOKEN` (required) and `OPENHAB_BASE_URL` (default `http://localhost:8080`) from the environment or a git-ignored `.env` file (see `.env.example` in each project). Shell environment variables override `.env` values. The Python server also falls back to a per-user `~/.config/openhab-mcp/.env`, which `mcp-servers/openhab-python/install-user.sh` creates when registering the server user-wide (Python server only). The OpenHAB servers have no project-scoped MCP client config (the root `opencode.json` only adds the browser devtools servers for opencode). Register servers once per user with the `install-user.sh` script in `mcp-servers/openhab-python` or `mcp-servers/chrome-devtools`; they are then available in every project.
 
 ## Conventions
 
